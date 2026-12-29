@@ -34,25 +34,30 @@ table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:6px 8px;
 #md{display:none;position:fixed;inset:0;background:#000a;z-index:9;align-items:center;justify-content:center}.mc{position:relative;background:var(--card);border:1px solid var(--cy);padding:14px;max-width:560px;width:92%;max-height:86vh;overflow:auto}
 .x{position:absolute;top:6px;right:6px;padding:0 7px}
 .seg{display:inline-flex}.seg button{border-radius:0}.seg button:first-child{border-radius:2px 0 0 2px}.seg button:last-child{border-radius:0 2px 2px 0}
-@media(max-width:800px){body{grid-template-rows:46px auto}main{grid-template-columns:1fr;grid-template-rows:62vh auto}aside{border-left:0}header form{display:none}}
-@media(max-width:800px){
-html,body{height:auto}body{display:block;font-size:14px}
-header{flex-wrap:wrap;gap:6px;padding:8px 10px}nav{width:100%;order:3}nav a{padding:9px 10px}
-header .seg,#clock,#fs{display:none}
-main{display:flex;flex-direction:column}#mapcol{height:65vh;height:65dvh}
-#tb{right:8px;top:8px;flex-wrap:nowrap;overflow-x:auto}#tb>*{flex:0 0 auto}
-#tb+div{top:64px}.maplibregl-ctrl-top-right{top:56px}
-#leg{font-size:10px;bottom:30px}aside{overflow:visible}
-input,select,button{font-size:16px;min-height:38px}
-.grid{grid-template-columns:1fr}
-}
 @media(min-width:1400px){main{grid-template-columns:1fr 440px}body{font-size:14px}}
+#fb{display:none}
 @media(max-width:800px){
-html,body{overflow-x:hidden;width:100%}
-header,main,#mapcol,aside,nav,.box{min-width:0;max-width:100%}
-main,aside{width:100%}.box,.it{overflow-wrap:anywhere}
-#leg{left:6px;right:6px;bottom:6px;display:flex;gap:12px;overflow-x:auto;white-space:nowrap}
-#leg label{flex:0 0 auto}.maplibregl-ctrl-bottom-left{display:none}
+html,body{height:auto;width:100%;overflow-x:hidden}
+body{display:block;font-size:15px;padding-bottom:calc(64px + env(safe-area-inset-bottom))}
+header{display:flex;height:48px;padding:0 12px;gap:8px}
+header form,header .seg,#clock{display:none}
+nav{position:fixed;left:0;right:0;bottom:0;z-index:8;background:var(--bg2);border-top:1px solid var(--bd);justify-content:space-around;gap:0;padding-bottom:env(safe-area-inset-bottom)}
+nav a{flex:1;text-align:center;padding:22px 2px;font-size:13px}
+main{display:flex;flex-direction:column;width:100%}
+#mapcol{height:62vh;height:62dvh;width:100%}
+aside{width:100%;border:0;overflow:visible}
+aside,.box,.it,.pg{min-width:0;max-width:100%;overflow-wrap:anywhere}
+#tb{top:auto;bottom:8px;left:8px;right:8px;display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+#tb .seg{grid-column:1/-1;display:flex}#tb .seg button{flex:1}
+#rs,#fs,#mk,#pl,.maplibregl-ctrl-top-right,.maplibregl-ctrl-bottom-left{display:none}
+#dy,#co{grid-column:span 1;min-width:0;width:100%}
+#m2,#m3{display:none}
+#fb{display:block}
+input,select,button{font-size:16px;min-height:44px}
+#leg{display:none;top:8px;bottom:auto;left:8px;right:8px;font-size:15px}
+#leg.open{display:grid;grid-template-columns:1fr 1fr}#leg label{min-height:40px}
+#rep{top:8px;left:8px;right:8px;width:auto}
+.grid{grid-template-columns:1fr}
 }
 </style></head><body>
 <header><span class="logo">WAR<b>WATCH</b></span>
@@ -61,7 +66,7 @@ main,aside{width:100%}.box,.it{overflow-wrap:anywhere}
 <span class="seg"><button class="kb" data-k="war">Wars</button><button class="kb" data-k="news">News</button><button class="kb on" data-k="both">Both</button></span><span class="st" id="clock"></span><span class="st"><span class="dot" id="dot"></span><span id="stx">connecting…</span></span></header>
 <main>
 <div id="mapcol"><div id="map"></div>
-<div id="tb"><span class="seg"><button class="kb" data-k="war">Wars</button><button class="kb" data-k="news">News</button><button class="kb on" data-k="both">Both</button></span><button id="m2" class="on">2D</button><button id="m3">3D globe</button><button id="rs" title="Reset view">Reset</button><button id="fs">Fullscreen</button><button id="mk" class="on">Markers</button><button id="pl">▶ Playback</button>
+<div id="tb"><span class="seg"><button class="kb" data-k="war">Wars</button><button class="kb" data-k="news">News</button><button class="kb on" data-k="both">Both</button></span><button id="fb">Filters</button><button id="m2" class="on">2D</button><button id="m3">3D globe</button><button id="rs" title="Reset view">Reset</button><button id="fs">Fullscreen</button><button id="mk" class="on">Markers</button><button id="pl">▶ Playback</button>
 <select id="dy"><option value="1">24 h</option><option value="7" selected>7 days</option><option value="30">30 days</option></select><select id="co"><option value="">All countries</option></select></div>
 <div id="rep"></div><div id="leg"></div><div id="pb"></div></div>
 <aside>
@@ -159,7 +164,7 @@ function rRegions(){const S=stats(),names=['Middle East','Africa','Europe','Asia
   return`<div class="box"><b style="font-size:15px">${r}</b><div style="font-size:22px;font-weight:700">${t.n} <span class="mu" style="font-size:12px">reports</span></div>${bars(t)}${Object.keys(COL).filter(k=>t[k]).map(k=>`<div>${NAME[k]}: <b>${t[k]}</b></div>`).join('')}<div style="margin-top:6px">${cs.map(s=>`<span class="chip" data-go="${esc(s.c)}">${esc(s.c)} ${s.n}</span>`).join('')||'<span class="mu">No reports</span>'}</div></div>`}).join('')}
 async function rAbout(){try{const s=await api('/api/status');$('#abst').innerHTML=`<b>Source status</b><br>Last sync: ${T(s.lastSync)} · Events stored: ${s.eventCount}<br>`+Object.entries(s.sources).map(([k,v])=>`<div>${v.ok?'●':'○'} ${esc(k.replace(/^https?:\/\//,'').slice(0,50))} ${v.ok?'':'<span class="err">'+esc(v.error||'')+'</span>'}</div>`).join('')+(s.lastError?`<div class="err">Last error: ${esc(s.lastError)}</div>`:'')}catch(e){$('#abst').textContent='Server unreachable'}}
 function renderPages(){const p=location.hash.slice(1);({events:rEvents,countries:rCountries,regions:rRegions,about:rAbout})[p]?.()}
-function route(){let p=location.hash.slice(1);if(!PAGES.includes(p))p='map';$('main').style.display=p=='map'?'grid':'none';
+function route(){let p=location.hash.slice(1);if(!PAGES.includes(p))p='map';$('main').style.display=p=='map'?'':'none';
  document.querySelectorAll('.pg').forEach(s=>s.classList.toggle('on',s.id=='pg-'+p));document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')=='#'+p));
  if(p=='map')setTimeout(()=>map&&map.resize(),60);renderPages()}
 function openMd(id){const e=EV.find(x=>x.id==id);if(!e)return;$('#md').innerHTML=`<div class="mc"><button class="x" id="mx">✕</button>${card(e)}<br><button id="mm" data-id="${e.id}">Show on map</button></div>`;$('#md').style.display='flex'}
@@ -179,4 +184,5 @@ document.addEventListener('click',e=>{const b=e.target.closest('.kb');b&&setKind
 window.addEventListener('hashchange',route);route();
 setInterval(()=>$('#clock').textContent=T(new Date()).replace('Z',' UTC'),1000);
 init().catch(e=>{$('#stx').textContent='startup failed: '+e.message});
-</script></body></html>
+</script><script>document.getElementById('fb').onclick=()=>document.getElementById('leg').classList.toggle('open')</script>
+</body></html>
