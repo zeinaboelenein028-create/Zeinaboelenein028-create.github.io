@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Apple 2026: unofficial fan showcase</title>
+<style>
+*{box-sizing:border-box;margin:0}
+html{scroll-snap-type:y mandatory}
+body{background:#10142b;color:#fff;font-family:system-ui,sans-serif}
+section{height:100vh;height:100svh;scroll-snap-align:start;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:28px;padding:20px;background:radial-gradient(circle at 50% 35%,hsl(var(--h) 60% 30%),#10142b 70%)}
+h1,h2{font-size:2.4rem;text-align:center}
+.row{display:flex;width:100%;overflow-x:auto;scroll-snap-type:x mandatory}
+article{flex:0 0 100%;scroll-snap-align:center;display:flex;flex-direction:column;align-items:center;gap:20px;padding:30px 0}
+input{width:220px}
+.scene{perspective:800px}
+.device{width:var(--w);height:var(--t);position:relative;transform-style:preserve-3d;transition:transform .1s}
+.face{position:absolute;inset:0;border-radius:var(--r);border:5px solid #c9cbd3;background:linear-gradient(135deg,hsl(var(--h) 80% 65%),hsl(calc(var(--h) + 70) 70% 40%))}
+.back{background:#8d909b}
+ul{list-style:none;padding:0;display:flex;flex-wrap:wrap;justify-content:center;gap:8px;max-width:420px}
+button{font:inherit;color:#fff;background:none;border:1px solid #fff8;border-radius:20px;padding:8px 14px}
+button[aria-pressed=true]{background:#fff;color:#10142b}
+small{opacity:.7;text-align:center}
+@media(prefers-reduced-motion:reduce){.device{transition:none}}
+</style>
+</head>
+<body>
+<section style="--h:230">
+  <h1>Apple in 2026</h1>
+  <p>Swipe up to explore. Swipe sideways to see each product.</p>
+  <small>Unofficial fan project, not affiliated with Apple.</small>
+</section>
+<main id="list"></main>
+<script>
+// name, color, width, height, corner radius, products. Edit these!
+const data=[
+ ["iPhone",260,150,300,"28px",["iPhone Duo","iPhone 18 Pro","iPhone 18 Pro Max","iPhone 17e"]],
+ ["Mac",200,280,180,"12px",["MacBook Neo","MacBook Air","MacBook Pro","iMac","Mac mini","Mac Studio"]],
+ ["iPad",320,220,300,"18px",["iPad Pro","iPad Air","iPad","iPad mini"]],
+ ["Apple Watch",20,160,190,"48px",["Series 12","Ultra 4","SE 3"]],
+ ["AirPods",170,190,160,"70px",["AirPods 5","AirPods Pro 3","AirPods Max 2"]]
+];
+for(const [name,h,w,t,r,items] of data){
+  const s=document.createElement("section");
+  s.style.setProperty("--h",h);
+  s.innerHTML=`<h2>${name}</h2>
+  <div class="row">${items.map(x=>`<article>
+    <div class="scene"><div class="device" style="--w:${w}px;--t:${t}px;--r:${r}">
+    ${[...Array(8)].map((_,i)=>`<div class="face ${i?'back':''}" style="transform:translateZ(${-i*2}px)"></div>`).join("")}
+    </div></div>
+    <p>${x}</p>
+    <input type="range" min="-180" max="180" value="-25" aria-label="Rotate ${x}">
+  </article>`).join("")}</div>
+  <small>Swipe sideways for more. Move the slider to rotate.</small>`;
+  list.append(s);
+  s.querySelectorAll("article").forEach((card,i)=>{
+    const d=card.querySelector(".device"), range=card.querySelector("input");
+    card.style.setProperty("--h",h+i*35);
+    const turn=()=>d.style.transform=`rotateX(8deg) rotateY(${range.value}deg)`;
+    range.oninput=turn; turn();
+  });
+}
+</script>
+</body>
+</html>
