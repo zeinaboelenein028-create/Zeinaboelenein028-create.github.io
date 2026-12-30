@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>WARWATCH</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/maplibre-gl@5.6.0/dist/maplibre-gl.css">
+<style>
+:root{--bg:#071426;--bg2:#0C1B30;--card:#10243B;--bd:#1B3652;--blue:#258BFF;--cy:#35C6E8;--red:#F04452;--or:#F59E0B;--ye:#FACC15;--mu:#8da2b8;color-scheme:dark}
+*{box-sizing:border-box}html,body{height:100%;margin:0}
+body{background:var(--bg);color:#fff;font:13px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;display:grid;grid-template-rows:46px 1fr}
+header{display:flex;align-items:center;gap:12px;padding:0 12px;background:var(--bg2);border-bottom:1px solid var(--bd)}
+.logo{font-weight:800;letter-spacing:.18em;color:var(--cy)}.logo b{color:var(--red)}
+header form{flex:1;max-width:360px;display:flex}header input{flex:1;min-width:0}
+input,select,button{background:var(--bg);color:#fff;border:1px solid var(--bd);padding:6px 8px;border-radius:2px;font:inherit}
+button{cursor:pointer;background:#133150}button:hover{border-color:var(--blue)}button.on{background:var(--blue);border-color:var(--blue)}
+.st{color:var(--mu);font-size:11px;white-space:nowrap;margin-left:auto}.dot{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:5px;background:var(--or)}.dot.ok{background:#2ecc71}.dot.bad{background:var(--red)}
+main{display:grid;grid-template-columns:1fr 380px;min-height:0}
+#mapcol{position:relative;min-height:0}#map{position:absolute;inset:0}
+#tb{position:absolute;top:8px;left:8px;right:56px;z-index:2;display:flex;flex-wrap:wrap;gap:6px;background:#071426d9;padding:6px;border:1px solid var(--bd)}
+#leg{position:absolute;left:8px;bottom:26px;z-index:2;background:#071426e6;border:1px solid var(--bd);padding:6px 9px;font-size:11px}
+#leg label{display:flex;align-items:center;gap:6px;cursor:pointer}#leg i{width:9px;height:9px;border-radius:50%}
+#pb{position:absolute;right:56px;bottom:26px;z-index:2;font-size:20px;color:var(--cy)}
+aside{background:var(--bg2);border-left:1px solid var(--bd);overflow:auto;padding:10px}
+aside h3{margin:12px 0 6px;font-size:12px;letter-spacing:.06em;color:var(--cy)}aside h3:first-child{margin-top:0}
+.box{background:var(--card);border:1px solid var(--bd);padding:9px;margin-bottom:8px}
+.mu{color:var(--mu)}a{color:var(--cy)}.pill{display:inline-block;padding:0 6px;font-size:10px;font-weight:700;color:#000;border-radius:2px}
+.it{padding:6px 0;border-bottom:1px solid var(--bd);cursor:pointer}.it:hover{background:#133150}
+.err{border-color:var(--or);color:var(--or)}
+nav{display:flex;gap:2px;overflow-x:auto}nav a{color:var(--mu);text-decoration:none;padding:13px 10px;font-weight:600;font-size:12px;border-bottom:2px solid transparent;white-space:nowrap}nav a:hover{color:#fff}nav a.on{color:#fff;border-color:var(--cy)}
+.pg{display:none;overflow:auto;padding:14px;min-height:0}.pg.on{display:block}.bar{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px;align-items:center}
+table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--bd);vertical-align:top}th{color:var(--cy);font-size:11px;cursor:pointer;position:sticky;top:-14px;background:var(--bg)}tbody tr{cursor:pointer}tbody tr:hover{background:#133150}.tw{overflow-x:auto}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px}.chip{display:inline-block;margin:2px;padding:1px 7px;border:1px solid var(--bd);border-radius:10px;cursor:pointer}.chip:hover{border-color:var(--cy)}
+.mixb{display:flex;width:140px;background:var(--bd)}
+#rep{display:none;position:absolute;top:56px;right:8px;width:340px;max-width:calc(100% - 16px);max-height:62%;overflow:auto;z-index:3;background:var(--card);border:1px solid var(--cy);padding:10px}
+#md{display:none;position:fixed;inset:0;background:#000a;z-index:9;align-items:center;justify-content:center}.mc{position:relative;background:var(--card);border:1px solid var(--cy);padding:14px;max-width:560px;width:92%;max-height:86vh;overflow:auto}
+.x{position:absolute;top:6px;right:6px;padding:0 7px}
+.seg{display:inline-flex}.seg button{border-radius:0}.seg button:first-child{border-radius:2px 0 0 2px}.seg button:last-child{border-radius:0 2px 2px 0}
+@media(min-width:1400px){main{grid-template-columns:1fr 440px}body{font-size:14px}}
+#fb{display:none}
+@media(max-width:800px){
+html,body{height:auto;width:100%;overflow-x:hidden}
+body{display:block;font-size:15px;padding-bottom:calc(64px + env(safe-area-inset-bottom))}
+header{display:flex;height:48px;padding:0 12px;gap:8px}
+header form,header .seg,#clock{display:none}
+nav{position:fixed;left:0;right:0;bottom:0;z-index:8;background:var(--bg2);border-top:1px solid var(--bd);justify-content:space-around;gap:0;padding-bottom:env(safe-area-inset-bottom)}
+nav a{flex:1;text-align:center;padding:22px 2px;font-size:13px}
+main{display:flex;flex-direction:column;width:100%}
+#mapcol{height:62vh;height:62dvh;width:100%}
+aside{width:100%;border:0;overflow:visible}
+aside,.box,.it,.pg{min-width:0;max-width:100%;overflow-wrap:break-word}
+#tb{top:auto;bottom:8px;left:8px;right:8px;display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+#tb .seg{grid-column:1/-1;display:flex}#tb .seg button{flex:1}
+#rs,#fs,#mk,#pl,.maplibregl-ctrl-top-right,.maplibregl-ctrl-bottom-left{display:none}
+#dy,#co{grid-column:span 1;min-width:0;width:100%}
+
+#fb{display:block}
+input,select,button{font-size:16px;min-height:44px}
+#leg{display:none;top:8px;bottom:auto;left:8px;right:8px;font-size:15px}
+#leg.open{display:grid;grid-template-columns:1fr 1fr}#leg label{min-height:40px}
+#rep{top:8px;left:8px;right:8px;width:auto}
+.grid{grid-template-columns:1fr}
+}
+@media(max-width:800px){
+.pg table,.pg tbody,.pg tr,.pg td{display:block;width:auto!important}
+.pg tr:has(th),.pg thead{display:none}
+.pg tr{border:1px solid var(--bd);border-radius:8px;margin-bottom:10px;padding:10px}
+.pg td{border:0;padding:3px 0;white-space:normal}
+}
+</style></head><body>
+<header><span class="logo">WAR<b>WATCH</b></span>
+<nav><a href="#map">Map</a><a href="#events">Events</a><a href="#countries">Countries</a><a href="#regions">Regions</a><a href="#about">About</a></nav>
+<form id="sf"><input id="q" placeholder="Search country or city…"></form>
+<span class="seg"><button class="kb" data-k="war">Wars</button><button class="kb" data-k="news">News</button><button class="kb on" data-k="both">Both</button></span><span class="st" id="clock"></span><span class="st"><span class="dot" id="dot"></span><span id="stx">connecting…</span></span></header>
+<main>
+<div id="mapcol"><div id="map"></div>
+<div id="tb"><span class="seg"><button class="kb" data-k="war">Wars</button><button class="kb" data-k="news">News</button><button class="kb on" data-k="both">Both</button></span><button id="fb">Filters</button><button id="m2" class="on">2D</button><button id="m3">3D globe</button><button id="rs" title="Reset view">Reset</button><button id="fs">Fullscreen</button><button id="mk" class="on">Markers</button><button id="pl">▶ Playback</button>
+<select id="dy"><option value="1">24 h</option><option value="7" selected>7 days</option><option value="30">30 days</option></select><select id="co"><option value="">All countries</option></select></div>
+<div id="rep"></div><div id="leg"></div><div id="pb"></div></div>
+<aside>
+<h3 id="bh">DAILY INTELLIGENCE BRIEF</h3><div class="box" id="brief"><span class="mu">Loading…</span></div>
+<h3>SELECTED EVENT</h3><div class="box" id="detail"><span class="mu">Click a marker or a feed item.</span></div>
+<h3>LATEST REPORTS <span class="mu" id="cnt"></span></h3><div id="feed"></div>
+<h3>DATA FRESHNESS</h3><div class="box" id="fresh"></div>
+</aside></main>
+<section class="pg" id="pg-events"><h2>Events database</h2><div class="bar"><input id="eq" placeholder="Filter text…"><select id="ecat"><option value="">All types</option><option value="bomb">Bombing / airstrike</option><option value="clash">Armed clash</option><option value="sec">Security activity</option><option value="hum">Humanitarian</option></select><select id="eco"></select><button id="ecsv">Download CSV</button><span class="mu" id="ecnt"></span></div><div class="tw"><table><thead><tr><th data-k="published">Date ▾</th><th data-k="category">Type</th><th data-k="country">Country</th><th data-k="place">Place</th><th>Report</th><th data-k="n">Sources</th></tr></thead><tbody id="eb"></tbody></table></div></section>
+<section class="pg" id="pg-countries"><h2>Countries <span class="mu">(last 30 days)</span></h2><div class="bar"><span class="mu">Compare:</span><select id="c1"></select><select id="c2"></select><select id="c3"></select></div><div class="grid" id="cmp"></div><h3 style="color:var(--cy)">Ranking</h3><div class="tw"><table><thead><tr><th>Country</th><th>Region</th><th>Reports</th><th>Mix</th><th>Latest</th></tr></thead><tbody id="cb"></tbody></table></div></section>
+<section class="pg" id="pg-regions"><h2>Regions <span class="mu">(last 30 days)</span></h2><div class="grid" id="rgs"></div></section>
+<section class="pg" id="pg-about"><h2>About WARWATCH</h2><div class="box"><p>WARWATCH collects public world news (BBC, Al Jazeera, UN News, Guardian, NPR, France 24, Sky News, GDELT), sorts each item as <b>war</b> (airstrikes, clashes, security, humanitarian) or <b>news</b> (politics, economy, disasters, health, other), and switches between them with the Wars / News / Both buttons. News items are placed on the map places them on the map using OpenStreetMap geocoding (generalized to about 10 km, or country level). Conflict events are shown after a delay of a few hours; ordinary news is shown immediately.</p><p>Without an API key (free mode) categories come from keyword rules and summaries reuse the publisher's own headline and description. With a key, Claude writes the summaries. Either way, reports can be incomplete, disputed or wrong: always open the source link.</p><p>Items about the same development are grouped and list every publisher.</p></div><div class="box" id="abst"></div></section>
+<div id="md"></div>
+<script src="https://cdn.jsdelivr.net/npm/maplibre-gl@5.6.0/dist/maplibre-gl.js"></script>
+<script>
+const COL={bomb:'#F04452',clash:'#F59E0B',sec:'#FACC15',hum:'#258BFF',pol:'#A78BFA',eco:'#34D399',dis:'#F472B6',hlt:'#2DD4BF',gen:'#94A3B8'},NAME={bomb:'Bombing / airstrike',clash:'Armed clash',sec:'Security activity',hum:'Humanitarian',pol:'Politics',eco:'Economy',dis:'Disaster / weather',hlt:'Health',gen:'Other news'};
+const WAR=new Set(['bomb','clash','sec','hum']);let kind='both';const kindOK=e=>kind=='both'||(kind=='war')==WAR.has(e.category);const V=()=>EV.filter(kindOK);
+const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const safe=u=>/^https?:\/\//.test(u)?esc(u):'#',T=d=>d?new Date(d).toISOString().slice(0,16).replace('T',' ')+'Z':'never';
+const api=async p=>{const u=new URL(p,'http://x'),n=u.pathname.split('/').pop();if(n==='refresh')return{};const f=n==='brief'?'brief-'+u.searchParams.get('kind'):n;const r=await fetch('data/'+f+'.json?t='+Date.now());if(!r.ok)throw new Error('Not available yet. It updates about once an hour.');return r.json()};
+let map,cfg,EV=[],cats=new Set(Object.keys(COL)),mode='2d',timer=0,showM=true;
+const legend=()=>{$('#leg').innerHTML=Object.keys(COL).filter(k=>kind=='both'||(kind=='war')==WAR.has(k)).map(k=>`<label><input type="checkbox" ${cats.has(k)?'checked':''} data-c="${k}"><i style="background:${COL[k]}"></i>${NAME[k]}</label>`).join('')};legend();
+const pill=c=>`<span class="pill" style="background:${COL[c]}">${NAME[c]}</span>`;
+const flt=()=>EV.filter(e=>kindOK(e)&&cats.has(e.category)&&(!$('#co').value||e.country==$('#co').value)&&Date.now()-new Date(e.published)<=$('#dy').value*864e5);
+const geo=l=>({type:'FeatureCollection',features:l.map(e=>({type:'Feature',geometry:{type:'Point',coordinates:[e.lon,e.lat]},properties:{id:e.id,c:e.category}}))});
+function draw(l=flt()){map.getSource('ev')?.setData(geo(l));
+ $('#cnt').textContent=`(${l.length} in range)`;
+ $('#feed').innerHTML=l.slice().sort((a,b)=>b.published.localeCompare(a.published)).slice(0,40).map(e=>`<div class="it" data-id="${e.id}">${pill(e.category)} <b>${esc(e.country)}</b> <span class="mu">${T(e.published)}</span><br>${esc(e.summary)}</div>`).join('')||`<div class="box mu">No reports in this range. ${EV.length?'Widen the period or filters.':'No data has been ingested yet — see Data freshness below for source status.'}</div>`}
+let AI=false;
+const card=e=>`${pill(e.category)}<br><b>${esc(e.title)}</b><p>${esc(e.summary)}</p><p class="mu">${AI?'AI-generated from the linked article text only.':'Built from the publisher’s own headline and description (free mode, no AI).'} Verify at the source.</p>
+ <div class="mu">${esc(e.country)}${e.place?' · '+esc(e.place):''}<br>Location: ${e.lat}°, ${e.lon}° (${esc(e.precision)}, generalized)<br>Published: ${T(e.published)}<br>Status: ${esc(e.status)} · ${esc(e.verification)}</div>
+ <b>Sources</b>${e.sources.map(s=>`<div><a href="${safe(s.url)}" target="_blank" rel="noopener noreferrer">${esc(s.publisher)}</a> <span class="mu">${T(s.published)}</span><br>${esc(s.title)}</div>`).join('')}`;
+function show(id,fly=true){const e=EV.find(x=>x.id==id);if(!e)return;if(fly)map.flyTo({center:[e.lon,e.lat],zoom:Math.max(map.getZoom(),5)});
+ $('#detail').innerHTML=card(e);$('#rep').innerHTML='<button class="x" id="rx">✕</button>'+card(e);$('#rep').style.display='block';$('#rep').scrollTop=0}
+
+function layers(){
+ map.addSource('ev',{type:'geojson',data:geo([]),cluster:true,clusterRadius:42,clusterMaxZoom:9});
+ const font=cfg.terrain?['Noto Sans Bold']:['Open Sans Semibold'],cc=['match',['get','c'],...Object.entries(COL).flat(),COL.gen];
+ map.addLayer({id:'cl',type:'circle',source:'ev',filter:['has','point_count'],paint:{'circle-color':'#0C1B30','circle-stroke-color':'#35C6E8','circle-stroke-width':2,'circle-radius':['step',['get','point_count'],14,10,18,50,24]}});
+ map.addLayer({id:'cln',type:'symbol',source:'ev',filter:['has','point_count'],layout:{'text-field':['get','point_count_abbreviated'],'text-font':font,'text-size':12},paint:{'text-color':'#fff'}});
+ map.addLayer({id:'halo',type:'circle',source:'ev',filter:['!',['has','point_count']],paint:{'circle-color':cc,'circle-radius':13,'circle-opacity':.22,'circle-blur':.6}});
+ map.addLayer({id:'pt',type:'circle',source:'ev',filter:['!',['has','point_count']],paint:{'circle-color':cc,'circle-radius':6,'circle-stroke-color':'#fff','circle-stroke-width':1}});
+ for(const l of['cl','pt','halo'])map.on('mouseenter',l,()=>map.getCanvas().style.cursor='pointer'),map.on('mouseleave',l,()=>map.getCanvas().style.cursor='');
+ map.on('click','cl',async e=>{const f=e.features[0],z=await map.getSource('ev').getClusterExpansionZoom(f.properties.cluster_id);map.easeTo({center:f.geometry.coordinates,zoom:z+.5})});
+ for(const l of['pt','halo'])map.on('click',l,e=>show(e.features[0].properties.id,false));draw()}
+function setMode(m){mode=m;map.setProjection({type:m=='3d'?'globe':'mercator'});map.easeTo({pitch:m=='3d'&&cfg.terrain?55:0});$('#m2').classList.toggle('on',m=='2d');$('#m3').classList.toggle('on',m=='3d')}
+async function loadEvents(){try{EV=(await api('/api/events?days=30')).events;const cs=[...new Set(EV.map(e=>e.country))].sort(),v=$('#co').value;$('#co').innerHTML='<option value="">All countries</option>'+cs.map(c=>`<option ${c==v?'selected':''}>${esc(c)}</option>`).join('');if(map.getSource('ev'))draw();renderPages()}catch(e){$('#feed').innerHTML=`<div class="box err">Could not load events: ${esc(e.message)}</div>`}}
+async function loadBrief(post){const b=$('#brief');if(post)b.innerHTML='<span class="mu">Generating from retrieved articles…</span>';
+ try{const kq=kind=='news'?'news':'war';$('#bh').textContent=kq=='news'?'DAILY NEWS BRIEF':'DAILY INTELLIGENCE BRIEF';const r=await api('/api/brief?kind='+kq,post?{method:'POST'}:undefined);b.innerHTML=`<p style="font-size:13.5px;line-height:1.55">${esc(r.text)}</p><div class="mu">Generated ${T(r.generatedAt)} from ${r.itemsUsed} analysed reports</div><details><summary>Sources (${r.sources.length})</summary>${r.sources.map(s=>`<div><a href="${safe(s.url)}" target="_blank" rel="noopener noreferrer">${esc(s.publisher)}</a> · ${esc(s.country)} · <span class="mu">${T(s.published)}</span></div>`).join('')}</details><br><button id="rg">↻ Regenerate</button>`}
+ catch(e){b.innerHTML=`<div class="err" style="padding:6px;border:1px solid">${esc(e.message)}</div><br><button id="rg">↻ Generate</button>`}$('#rg').onclick=()=>loadBrief(true)}
+async function loadStatus(){try{const s=await api('/api/status');AI=s.llmConfigured;const ok=s.lastSync&&Date.now()-new Date(s.lastSync)<2*36e5;
+ $('#dot').className='dot '+(ok?'ok':s.lastError?'bad':'');$('#stx').textContent=s.lastSync?'synced '+T(s.lastSync):s.running?'syncing…':'not synced';
+ $('#fresh').innerHTML=`Last successful sync: ${T(s.lastSync)}<br>Latest article: ${T(s.latestArticle)}<br>Last database update: ${T(s.lastDbUpdate)}<br>AI analysis: ${s.llmConfigured?'on (Claude)':'free mode (rule-based, no AI)'}<br>Events stored: ${s.eventCount} · Display delay: ${cfg.delayHours} h
+ ${s.lastError?`<div class="err" style="margin-top:6px">Last error: ${esc(s.lastError)}</div>`:''}<div style="margin-top:6px">${Object.entries(s.sources).map(([k,v])=>`<div>${v.ok?'●':'○'} ${esc(k.replace(/^https?:\/\//,'').slice(0,42))} ${v.ok?'':'<span class="err">'+esc(v.error||'')+'</span>'}</div>`).join('')||'<span class="mu">No sources polled yet.</span>'}</div><button id="rf" style="margin-top:6px">Refresh sources</button>`;
+ $('#rf').onclick=async()=>{await api('/api/refresh',{method:'POST'});$('#stx').textContent='syncing…';setTimeout(()=>{loadStatus();loadEvents()},20000)}}
+ catch(e){$('#stx').textContent='server unreachable';$('#dot').className='dot bad'}}
+function play(){if(timer){clearInterval(timer);timer=0;$('#pb').textContent='';return draw()}
+ const l=flt().sort((a,b)=>a.published.localeCompare(b.published));if(!l.length){$('#pb').textContent='No events in range';return}
+ let i=0;const st=Math.max(1,Math.ceil(l.length/60));timer=setInterval(()=>{i+=st;draw(l.slice(0,i));$('#pb').textContent=l[Math.min(i,l.length)-1].published.slice(0,10);if(i>=l.length){clearInterval(timer);timer=0}},350)}
+async function init(){cfg=await api('/api/config');
+ map=new maplibregl.Map({container:'map',style:cfg.style,center:[20,25],zoom:1.6});
+ map.addControl(new maplibregl.NavigationControl({visualizePitch:true}),'top-right');map.addControl(new maplibregl.ScaleControl());
+ map.on('style.load',()=>{map.setProjection({type:mode=='3d'?'globe':'mercator'});
+  if(cfg.terrain&&!map.getSource('dem')){map.addSource('dem',{type:'raster-dem',url:cfg.terrain,tileSize:256});map.setTerrain({source:'dem',exaggeration:1.3})}
+  layers()});
+ await loadEvents();loadBrief();loadStatus();setInterval(()=>{loadStatus();loadEvents()},60000)}
+$('#m2').onclick=()=>setMode('2d');$('#m3').onclick=()=>setMode('3d');
+$('#rs').onclick=()=>map.flyTo({center:[20,25],zoom:1.6,pitch:0,bearing:0});
+$('#fs').onclick=()=>document.fullscreenElement?document.exitFullscreen():$('#mapcol').requestFullscreen?.().then(()=>setTimeout(()=>map.resize(),150));
+document.addEventListener('fullscreenchange',()=>setTimeout(()=>map.resize(),150));
+$('#mk').onclick=e=>{showM=!showM;e.target.classList.toggle('on',showM);for(const l of['cl','cln','halo','pt'])map.setLayoutProperty(l,'visibility',showM?'visible':'none')};
+$('#pl').onclick=play;$('#dy').onchange=()=>draw();$('#co').onchange=()=>draw();
+$('#leg').onchange=e=>{const c=e.target.dataset.c;e.target.checked?cats.add(c):cats.delete(c);draw()};
+$('#feed').onclick=e=>{const i=e.target.closest('[data-id]');i&&show(i.dataset.id)};
+$('#sf').onsubmit=async e=>{e.preventDefault();const q=$('#q').value.trim();if(!q)return;
+ try{const r=await (await fetch('https://nominatim.openstreetmap.org/search?format=json&limit=1&q='+encodeURIComponent(q))).json();
+  if(!r[0])return alert('Location not found');const b=r[0].boundingbox.map(Number);map.fitBounds([[b[2],b[0]],[b[3],b[1]]],{maxZoom:10})}catch{alert('Search unavailable (geocoder unreachable)')}};
+
+const PAGES=['map','events','countries','regions','about'];let sort={k:'published',d:-1},pend=null,lastL=[];
+const bars=s=>`<div class="mixb">${Object.keys(COL).map(k=>`<div title="${NAME[k]}: ${s[k]}" style="height:8px;width:${s[k]/(s.n||1)*100}%;background:${COL[k]}"></div>`).join('')}</div>`;
+function stats(l=V()){const m={};l.forEach(e=>{const s=m[e.country]||(m[e.country]={c:e.country,region:e.region||'Other',n:0,...Object.fromEntries(Object.keys(COL).map(k=>[k,0])),last:''});s.n++;s[e.category]++;if(e.published>s.last)s.last=e.published});return Object.values(m).sort((a,b)=>b.n-a.n)}
+const keep=(sel,opts)=>{const v=pend!==null&&sel.id=='eco'?pend:sel.value;sel.innerHTML=opts;sel.value=v;if(sel.value!=v)sel.value=''};
+function rEvents(){const cs=[...new Set(V().map(e=>e.country))].sort();keep($('#eco'),'<option value="">All countries</option>'+cs.map(c=>`<option>${esc(c)}</option>`).join(''));pend=null;
+ const q=$('#eq').value.toLowerCase(),cat=$('#ecat').value,co=$('#eco').value;
+ const l=V().filter(e=>(!cat||e.category==cat)&&(!co||e.country==co)&&(!q||(e.title+e.summary+e.country+(e.place||'')).toLowerCase().includes(q)));
+ const v=(e,k)=>k=='n'?e.sources.length:(e[k]||'');l.sort((a,b)=>(v(a,sort.k)>v(b,sort.k)?1:-1)*sort.d);lastL=l;
+ $('#ecnt').textContent=l.length+' reports';
+ $('#eb').innerHTML=l.map(e=>`<tr data-open="${e.id}"><td class="mu" style="white-space:nowrap">${T(e.published)}</td><td>${pill(e.category)}</td><td>${esc(e.country)}</td><td>${esc(e.place||'')}</td><td>${esc(e.summary)}</td><td>${e.sources.length}</td></tr>`).join('')||'<tr><td colspan="6" class="mu">No reports match. If this is empty, wait for the first sync (see About).</td></tr>'}
+function rCountries(){const S=stats(),opts='<option value="">— none —</option>'+S.map(s=>`<option>${esc(s.c)}</option>`).join('');
+ ['#c1','#c2','#c3'].forEach(i=>keep($(i),opts));
+ $('#cmp').innerHTML=['#c1','#c2','#c3'].map(i=>S.find(s=>s.c==$(i).value)).filter(Boolean).map(s=>`<div class="box"><b style="font-size:15px">${esc(s.c)}</b> <span class="mu">${s.region}</span><br><div style="font-size:22px;font-weight:700">${s.n} <span class="mu" style="font-size:12px">reports</span></div>${Object.keys(COL).filter(k=>s[k]).map(k=>`<div>${NAME[k]}: <b>${s[k]}</b></div>`).join('')}${bars(s)}<div class="mu">Latest: ${T(s.last)}</div><span class="chip" data-go="${esc(s.c)}">See reports →</span></div>`).join('')||'<div class="mu">Pick up to three countries to compare side by side.</div>';
+ $('#cb').innerHTML=S.map(s=>`<tr data-go="${esc(s.c)}"><td><b>${esc(s.c)}</b></td><td class="mu">${s.region}</td><td>${s.n}</td><td>${bars(s)}</td><td class="mu">${T(s.last)}</td></tr>`).join('')||'<tr><td colspan="5" class="mu">No data yet.</td></tr>'}
+function rRegions(){const S=stats(),names=['Middle East','Africa','Europe','Asia','Americas','Oceania','Other'];
+ $('#rgs').innerHTML=names.map(r=>{const cs=S.filter(s=>s.region==r);if(!cs.length&&r=='Other')return'';const t={n:0,...Object.fromEntries(Object.keys(COL).map(k=>[k,0]))};cs.forEach(s=>Object.keys(t).forEach(k=>t[k]+=s[k]));
+  return`<div class="box"><b style="font-size:15px">${r}</b><div style="font-size:22px;font-weight:700">${t.n} <span class="mu" style="font-size:12px">reports</span></div>${bars(t)}${Object.keys(COL).filter(k=>t[k]).map(k=>`<div>${NAME[k]}: <b>${t[k]}</b></div>`).join('')}<div style="margin-top:6px">${cs.map(s=>`<span class="chip" data-go="${esc(s.c)}">${esc(s.c)} ${s.n}</span>`).join('')||'<span class="mu">No reports</span>'}</div></div>`}).join('')}
+async function rAbout(){try{const s=await api('/api/status');$('#abst').innerHTML=`<b>Source status</b><br>Last sync: ${T(s.lastSync)} · Events stored: ${s.eventCount}<br>`+Object.entries(s.sources).map(([k,v])=>`<div>${v.ok?'●':'○'} ${esc(k.replace(/^https?:\/\//,'').slice(0,50))} ${v.ok?'':'<span class="err">'+esc(v.error||'')+'</span>'}</div>`).join('')+(s.lastError?`<div class="err">Last error: ${esc(s.lastError)}</div>`:'')}catch(e){$('#abst').textContent='Server unreachable'}}
+function renderPages(){const p=location.hash.slice(1);({events:rEvents,countries:rCountries,regions:rRegions,about:rAbout})[p]?.()}
+function route(){let p=location.hash.slice(1);if(!PAGES.includes(p))p='map';$('main').style.display=p=='map'?'':'none';
+ document.querySelectorAll('.pg').forEach(s=>s.classList.toggle('on',s.id=='pg-'+p));document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')=='#'+p));
+ if(p=='map')setTimeout(()=>map&&map.resize(),60);renderPages()}
+function openMd(id){const e=EV.find(x=>x.id==id);if(!e)return;$('#md').innerHTML=`<div class="mc"><button class="x" id="mx">✕</button>${card(e)}<br><button id="mm" data-id="${e.id}">Show on map</button></div>`;$('#md').style.display='flex'}
+document.addEventListener('click',e=>{const t=e.target;
+ if(t.id=='rx')$('#rep').style.display='none';
+ if(t.id=='mx'||t.id=='md')$('#md').style.display='none';
+ if(t.id=='mm'){$('#md').style.display='none';location.hash='map';const id=t.dataset.id;setTimeout(()=>show(id),150)}
+ const o=t.closest('[data-open]');if(o&&!t.closest('a'))openMd(o.dataset.open);
+ const g=t.closest('[data-go]');if(g){pend=g.dataset.go;location.hash='events'}
+ const th=t.closest('th[data-k]');if(th){sort={k:th.dataset.k,d:sort.k==th.dataset.k?-sort.d:-1};rEvents()}});
+['#eq','#ecat','#eco'].forEach(i=>$(i).addEventListener('input',rEvents));['#c1','#c2','#c3'].forEach(i=>$(i).addEventListener('change',rCountries));
+$('#ecsv').onclick=()=>{const q=s=>'"'+String(s??'').replace(/"/g,'""')+'"',rows=[['published','category','country','place','lat','lon','summary','publishers','urls']].concat(lastL.map(e=>[e.published,e.category,e.country,e.place,e.lat,e.lon,e.summary,e.sources.map(s=>s.publisher).join('; '),e.sources.map(s=>s.url).join(' ')]));
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([rows.map(r=>r.map(q).join(',')).join('\n')],{type:'text/csv'}));a.download='warwatch-events.csv';a.click()};
+$('#ecat').innerHTML='<option value="">All types</option>'+Object.keys(NAME).map(k=>`<option value="${k}">${NAME[k]}</option>`).join('');
+function setKind(k){kind=k;document.querySelectorAll('.kb').forEach(b=>b.classList.toggle('on',b.dataset.k==k));legend();if(map&&map.getSource('ev'))draw();$('#rep').style.display='none';loadBrief();renderPages()}
+document.addEventListener('click',e=>{const b=e.target.closest('.kb');b&&setKind(b.dataset.k)});
+window.addEventListener('hashchange',route);route();
+setInterval(()=>$('#clock').textContent=T(new Date()).replace('Z',' UTC'),1000);
+init().catch(e=>{$('#stx').textContent='startup failed: '+e.message});
+</script><script>document.getElementById('fb').onclick=()=>document.getElementById('leg').classList.toggle('open')</script>
+</body></html>
